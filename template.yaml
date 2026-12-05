@@ -1,0 +1,48 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: AWS Lambda durable functions x Pydantic AI sample
+
+Parameters:
+  ModelId:
+    Type: String
+    Default: apac.amazon.nova-lite-v1:0
+  FunctionTimeout:
+    Type: Number
+    Default: 60
+  WeatherApiDelay:
+    Type: String
+    Default: "0"
+
+Resources:
+  DurableAgentFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: durable-pydantic-ai-agent
+      CodeUri: src/
+      Handler: handler.handler
+      Runtime: python3.13
+      Architectures:
+        - arm64
+      MemorySize: 1024
+      Timeout: !Ref FunctionTimeout
+      # DurableConfig を書くと、SAM が生成する実行ロールに AWSLambdaBasicDurableExecutionRolePolicy が付く
+      DurableConfig:
+        ExecutionTimeout: 900
+        RetentionPeriodInDays: 7
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action:
+                - bedrock:InvokeModel
+                - bedrock:InvokeModelWithResponseStream
+              Resource: "*"
+      Environment:
+        Variables:
+          MODEL_ID: !Ref ModelId
+          WEATHER_API_DELAY: !Ref WeatherApiDelay
+
+Outputs:
+  FunctionName:
+    Value: !Ref DurableAgentFunction
+  FunctionArn:
+    Value: !GetAtt DurableAgentFunction.Arn
