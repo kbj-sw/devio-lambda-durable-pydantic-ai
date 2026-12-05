@@ -1,5 +1,9 @@
 # devio-lambda-durable-pydantic-ai
 
+## 元記事
+
+- https://dev.classmethod.jp/articles/aws_durable_execution_pydantic_ai/
+
 ## このリポジトリについて
 
 DevelopersIO（dev.classmethod.jp）の記事で使ったサンプルコードです。
